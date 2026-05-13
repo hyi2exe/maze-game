@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>迷宫游戏测试</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      color: white;
+    }
+    .test-section {
+      background: rgba(255,255,255,0.1);
+      padding: 20px;
+      margin: 20px 0;
+      border-radius: 10px;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+      border: none;
+      border-radius: 5px;
+      background: #4CAF50;
+      color: white;
+    }
+    button:hover {
+      background: #45a049;
+    }
+    .log {
+      background: #222;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 5px;
+      font-family: monospace;
+      font-size: 12px;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+    .success { color: #4CAF50; }
+    .error { color: #f44336; }
+    .info { color: #2196F3; }
+  </style>
+</head>
+<body>
+  <h1>🎮 迷宫游戏测试</h1>
+  
+  <div class="test-section">
+    <h2>测试1: 按钮点击测试</h2>
+    <button onclick="testButtonClick()">点击测试按钮</button>
+    <div id="button-result"></div>
+  </div>
+
+  <div class="test-section">
+    <h2>测试2: 控制台日志</h2>
+    <button onclick="clearLog()">清除日志</button>
+    <div class="log" id="console-log"></div>
+  </div>
+
+  <div class="test-section">
+    <h2>测试3: 游戏状态检查</h2>
+    <button onclick="checkGameState()">检查游戏状态</button>
+    <div id="state-result"></div>
+  </div>
+
+  <script>
+    // 重定向console.log到页面
+    const originalLog = console.log;
+    const originalError = console.error;
+    const logDiv = document.getElementById('console-log');
+
+    console.log = function(...args) {
+      originalLog.apply(console, args);
+      const p = document.createElement('p');
+      p.className = 'info';
+      p.textContent = '[LOG] ' + args.join(' ');
+      logDiv.appendChild(p);
+      logDiv.scrollTop = logDiv.scrollHeight;
+    };
+
+    console.error = function(...args) {
+      originalError.apply(console, args);
+      const p = document.createElement('p');
+      p.className = 'error';
+      p.textContent = '[ERR] ' + args.join(' ');
+      logDiv.appendChild(p);
+      logDiv.scrollTop = logDiv.scrollHeight;
+    };
+
+    function clearLog() {
+      logDiv.innerHTML = '';
+    }
+
+    function testButtonClick() {
+      const result = document.getElementById('button-result');
+      console.log('测试按钮被点击');
+      result.innerHTML = '<span class="success">✅ 按钮点击成功！</span>';
+    }
+
+    function checkGameState() {
+      const result = document.getElementById('state-result');
+      console.log('检查游戏状态...');
+      
+      // 检查页面上的游戏元素
+      const startBtn = document.querySelector('button:contains("开始游戏")');
+      if (startBtn) {
+        console.log('找到"开始游戏"按钮');
+        result.innerHTML += '<p class="success">✅ 找到开始游戏按钮</p>';
+      } else {
+        console.log('未找到"开始游戏"按钮');
+        result.innerHTML += '<p class="error">❌ 未找到开始游戏按钮</p>';
+      }
+
+      // 检查React应用是否加载
+      const root = document.getElementById('root');
+      if (root && root.children.length > 0) {
+        console.log('React应用已加载');
+        result.innerHTML += '<p class="success">✅ React应用已加载</p>';
+      } else {
+        console.log('React应用未加载');
+        result.innerHTML += '<p class="error">❌ React应用未加载</p>';
+      }
+    }
+
+    // 页面加载完成后自动检查
+    window.addEventListener('load', function() {
+      console.log('页面加载完成');
+      checkGameState();
+    });
+  </script>
+</body>
+</html>
